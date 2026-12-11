@@ -1,0 +1,126 @@
+:host {
+  display: block;
+}
+
+.scroll {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--background);
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  /* Each property keeps a readable width; the table scrolls when the
+     screen cannot fit them all. */
+  min-width: calc(96px + var(--columns, 1) * 168px);
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.corner,
+tbody th {
+  width: 96px;
+}
+
+th,
+td {
+  padding: 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+tbody tr:last-child th,
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+tbody th {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+tbody td {
+  overflow-wrap: anywhere;
+}
+
+/* The row labels stay in view while the properties scroll sideways. */
+.corner,
+tbody th {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--surface);
+}
+
+thead th {
+  font-weight: 400;
+}
+
+.photo {
+  display: block;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.name {
+  display: block;
+  margin-top: 10px;
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--primary);
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+.remove {
+  min-height: 40px;
+  margin-top: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+
+  &:hover {
+    color: #a3231f;
+  }
+}
+
+ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 768px) {
+  .corner,
+  tbody th {
+    width: 170px;
+  }
+
+  table {
+    min-width: calc(170px + var(--columns, 1) * 220px);
+  }
+
+  th,
+  td {
+    padding: 18px 22px;
+  }
+}

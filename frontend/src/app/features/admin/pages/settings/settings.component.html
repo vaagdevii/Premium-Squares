@@ -1,0 +1,187 @@
+<div class="page-head">
+  <div>
+    <h1>Settings</h1>
+    <p class="page-head__sub">Your password and the email account used for enquiry emails.</p>
+  </div>
+</div>
+
+@if (status() === 'loading') {
+  <app-loading-spinner label="Loading settings…" />
+} @else if (status() === 'error') {
+  <app-error-state heading="We could not load the settings" (retry)="load()" />
+} @else {
+  <div class="stack">
+    <!-- Password -->
+    <section class="panel" aria-labelledby="password-heading">
+      <div class="panel__head">
+        <h2 id="password-heading">Change password</h2>
+      </div>
+      <form class="panel__body form-grid" [formGroup]="passwordForm" (ngSubmit)="changePassword()" novalidate>
+        @if (passwordError()) {
+          <p class="alert" role="alert">{{ passwordError() }}</p>
+        }
+
+        <div class="field">
+          <label class="field__label" for="password-current">Current password</label>
+          <input
+            id="password-current"
+            class="input"
+            [type]="showPasswords() ? 'text' : 'password'"
+            formControlName="current"
+            autocomplete="current-password"
+            [class.is-invalid]="passwordInvalid('current')"
+          />
+          @if (passwordInvalid('current')) {
+            <p class="field__error">Enter your current password.</p>
+          }
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="password-next">New password</label>
+          <input
+            id="password-next"
+            class="input"
+            [type]="showPasswords() ? 'text' : 'password'"
+            formControlName="next"
+            autocomplete="new-password"
+            aria-describedby="password-rules"
+            [class.is-invalid]="passwordInvalid('next')"
+          />
+          <p class="field__hint" id="password-rules" [class.field__error]="passwordInvalid('next')">
+            At least 10 characters, with an upper-case letter, a lower-case letter and a number.
+          </p>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="password-again">New password again</label>
+          <input
+            id="password-again"
+            class="input"
+            [type]="showPasswords() ? 'text' : 'password'"
+            formControlName="again"
+            autocomplete="new-password"
+            [class.is-invalid]="passwordInvalid('again') || passwordsDiffer()"
+          />
+          @if (passwordsDiffer()) {
+            <p class="field__error">The two new passwords do not match.</p>
+          } @else if (passwordInvalid('again')) {
+            <p class="field__error">Type the new password again.</p>
+          }
+        </div>
+
+        <div class="actions">
+          <label class="check">
+            <input type="checkbox" [checked]="showPasswords()" (change)="showPasswords.set(!showPasswords())" />
+            Show passwords
+          </label>
+          <button type="submit" class="btn btn--primary" [disabled]="savingPassword()">
+            {{ savingPassword() ? 'Saving…' : 'Change password' }}
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Enquiry emails -->
+    <section class="panel" aria-labelledby="mail-heading">
+      <div class="panel__head">
+        <h2 id="mail-heading">Enquiry emails</h2>
+        @if (mail(); as current) {
+          <span class="tag" [class.tag--done]="current.enabled" [class.tag--muted]="!current.enabled">
+            {{ current.enabled ? 'On' : 'Off' }}
+          </span>
+        }
+      </div>
+      <form class="panel__body form-grid" [formGroup]="mailForm" (ngSubmit)="saveMail()" novalidate>
+        @if (mail(); as current) {
+          @if (current.enabled) {
+            <p class="lead">
+              Each enquiry is emailed from <strong>{{ current.gmailUser }}</strong> to
+              <strong>{{ current.inbox.join(', ') }}</strong>.
+            </p>
+          } @else if (current.gmailUser) {
+            <p class="alert" role="status">The saved app password can no longer be read. Enter it again to turn emails back on.</p>
+          } @else {
+            <p class="lead">Off. Enquiries are still saved in this portal, but no email is sent.</p>
+          }
+        }
+
+        @if (mailError()) {
+          <p class="alert" role="alert">{{ mailError() }}</p>
+        }
+
+        <div class="field">
+          <label class="field__label" for="mail-user">Gmail address</label>
+          <input
+            id="mail-user"
+            class="input"
+            type="email"
+            formControlName="gmailUser"
+            autocomplete="off"
+            inputmode="email"
+            placeholder="name@gmail.com"
+            [class.is-invalid]="gmailInvalid()"
+          />
+          @if (gmailInvalid()) {
+            <p class="field__error">Enter the Gmail address emails are sent from.</p>
+          }
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="mail-password">Gmail app password</label>
+          <input
+            id="mail-password"
+            class="input"
+            type="password"
+            formControlName="appPassword"
+            autocomplete="off"
+            aria-describedby="mail-password-hint"
+            [placeholder]="mail()?.enabled ? 'Saved. Leave empty to keep it.' : '16 letters'"
+            [class.is-invalid]="appPasswordInvalid()"
+          />
+          @if (appPasswordInvalid()) {
+            <p class="field__error">Enter the 16-letter app password from Google.</p>
+          }
+          <p class="field__hint" id="mail-password-hint">
+            Not your normal Gmail password. Create one at
+            <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">Google Account → App passwords</a>
+            (2-Step Verification must be on). It is stored encrypted and never shown again.
+          </p>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="mail-inbox">Send enquiries to <span class="optional">(optional)</span></label>
+          <input
+            id="mail-inbox"
+            class="input"
+            type="text"
+            formControlName="inbox"
+            autocomplete="off"
+            placeholder="Leave empty to use the Gmail address above"
+            [class.is-invalid]="inboxInvalid()"
+          />
+          @if (inboxInvalid()) {
+            <p class="field__error">Enter valid email addresses, separated by commas.</p>
+          } @else {
+            <p class="field__hint">Up to 5 addresses, separated by commas.</p>
+          }
+        </div>
+
+        <div class="actions">
+          <div class="actions__group">
+            @if (mail()?.enabled) {
+              <button type="button" class="btn btn--outline btn--sm" [disabled]="sendingTest()" (click)="sendTestEmail()">
+                {{ sendingTest() ? 'Sending…' : 'Send a test email' }}
+              </button>
+              <button type="button" class="link-btn" [disabled]="turningOff()" (click)="turnOff()">
+                {{ turningOff() ? 'Turning off…' : 'Turn off emails' }}
+              </button>
+            }
+          </div>
+          <button type="submit" class="btn btn--primary" [disabled]="savingMail()">
+            {{ savingMail() ? 'Checking with Gmail…' : 'Save email settings' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+}

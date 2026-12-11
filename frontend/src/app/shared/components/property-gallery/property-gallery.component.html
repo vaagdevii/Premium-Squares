@@ -1,0 +1,56 @@
+<section
+  class="gallery"
+  aria-roledescription="carousel"
+  [attr.aria-label]="'Photos of ' + propertyName()"
+  (keydown.arrowLeft)="step(-1)"
+  (keydown.arrowRight)="step(1)"
+>
+  <div class="gallery__stage">
+    @if (current(); as image) {
+      <!-- Keyed on the address so each photo fades in on its own. -->
+      @for (shown of [image]; track shown.url) {
+        <app-smart-image
+          class="gallery__image"
+          [src]="large(shown)"
+          [alt]="altFor(shown, index())"
+          [priority]="index() === 0"
+          label="Photo coming soon"
+        />
+      }
+    } @else {
+      <app-smart-image class="gallery__image" src="" [alt]="'No photos of ' + propertyName() + ' yet'" label="Photos coming soon" />
+    }
+
+    @if (hasMany()) {
+      <button type="button" class="gallery__arrow gallery__arrow--prev" (click)="step(-1)" aria-label="Previous photo">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path d="m14 6-6 6 6 6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+      <button type="button" class="gallery__arrow gallery__arrow--next" (click)="step(1)" aria-label="Next photo">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path d="m10 6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+      <p class="gallery__count" aria-live="polite">{{ index() + 1 }} / {{ ordered().length }}</p>
+    }
+  </div>
+
+  @if (hasMany()) {
+    <ul class="gallery__thumbs" aria-label="Choose a photo">
+      @for (image of ordered(); track image.url; let i = $index) {
+        <li>
+          <button
+            type="button"
+            [class.is-current]="i === index()"
+            [attr.aria-current]="i === index() ? 'true' : null"
+            [attr.aria-label]="'Show photo ' + (i + 1)"
+            (click)="show(i)"
+          >
+            <app-smart-image [src]="small(image)" alt="" />
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</section>

@@ -1,0 +1,62 @@
+:host {
+  display: block;
+}
+
+.founder {
+  display: grid;
+  gap: 28px;
+  align-items: center;
+}
+
+.founder__media {
+  width: min(100%, 380px);
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.founder__message {
+  margin: 0 0 24px;
+  padding: 0;
+  max-width: 60ch;
+  font-family: var(--font-heading);
+  font-size: clamp(1.0625rem, 0.95rem + 0.6vw, 1.4375rem);
+  line-height: 1.6;
+  color: var(--primary);
+  overflow-wrap: anywhere;
+
+  p + p {
+    margin-top: 1em;
+  }
+}
+
+.founder__name {
+  font-size: 1.25rem;
+}
+
+.founder__role {
+  margin-top: 4px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Without a photo the message stands alone, centred. */
+.founder--no-photo {
+  justify-items: center;
+  text-align: center;
+
+  .founder__message {
+    margin-inline: auto;
+  }
+}
+
+@media (min-width: 820px) {
+  .founder:not(.founder--no-photo) {
+    grid-template-columns: 380px 1fr;
+    gap: 88px;
+  }
+}

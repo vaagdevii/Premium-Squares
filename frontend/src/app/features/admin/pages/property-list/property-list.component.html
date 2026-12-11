@@ -1,0 +1,121 @@
+<div class="page-head">
+  <div>
+    <h1>Properties</h1>
+    <p class="page-head__sub">Add, edit and remove the properties shown on the website.</p>
+  </div>
+  <a class="btn btn--primary" routerLink="/admin/properties/new">Add property</a>
+</div>
+
+<section class="panel" aria-label="Properties">
+  <div class="panel__head">
+    <label class="visually-hidden" for="property-search">Search properties</label>
+    <input
+      id="property-search"
+      class="input search"
+      type="search"
+      placeholder="Search by name, locality or type"
+      autocomplete="off"
+      maxlength="80"
+      (input)="onSearch($event)"
+    />
+  </div>
+
+  @let current = state();
+
+  @if (current.status === 'loading') {
+    <app-loading-spinner label="Loading properties…" />
+  } @else if (current.status === 'error') {
+    <div class="panel__body">
+      <app-error-state heading="We could not load the properties" (retry)="retry()" />
+    </div>
+  } @else if (current.result.items.length === 0) {
+    <p class="panel__empty">
+      {{ search() ? 'No properties match your search.' : 'No properties yet. Add your first one to get started.' }}
+    </p>
+  } @else {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Property</th>
+            <th scope="col">Type</th>
+            <th scope="col">Price</th>
+            <th scope="col">Status</th>
+            <th scope="col">Featured</th>
+            <th scope="col"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (property of current.result.items; track property.id) {
+            <tr>
+              <td>
+                <div class="property">
+                  <span class="property__thumb">
+                    <app-smart-image [src]="thumbnail(property)" alt="" />
+                  </span>
+                  <span>
+                    <span class="cell-main">{{ property.name }}</span>
+                    @if (property.isSample) {
+                      <span class="tag tag--muted">Sample</span>
+                    }
+                    <span class="cell-sub property__place">{{ property.location }}, {{ property.city }}</span>
+                  </span>
+                </div>
+              </td>
+              <td>{{ property.propertyType }}</td>
+              <td>{{ property.price | inrPrice }}</td>
+              <td>{{ property.status }}</td>
+              <td>
+                <button
+                  type="button"
+                  class="link-btn"
+                  [disabled]="busyIds().has(property.id)"
+                  [attr.aria-pressed]="property.featured"
+                  (click)="toggleFeatured(property)"
+                >
+                  {{ property.featured ? '★ Featured' : '☆ Feature' }}
+                </button>
+              </td>
+              <td>
+                <div class="cell-actions">
+                  <a class="link-btn" [href]="'/properties/' + property.slug" target="_blank" rel="noopener">Preview</a>
+                  <a class="link-btn" [routerLink]="['/admin/properties', property.id, 'edit']">Edit</a>
+                  <button type="button" class="link-btn link-btn--danger" (click)="pendingDelete.set(property)">Delete</button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (current.result.totalPages > 1) {
+      <div class="pager">
+        <button type="button" class="link-btn" [disabled]="current.result.page <= 1" (click)="goTo(current.result.page - 1)">
+          ← Previous
+        </button>
+        <span>Page {{ current.result.page }} of {{ current.result.totalPages }}</span>
+        <button
+          type="button"
+          class="link-btn"
+          [disabled]="current.result.page >= current.result.totalPages"
+          (click)="goTo(current.result.page + 1)"
+        >
+          Next →
+        </button>
+      </div>
+    }
+  }
+</section>
+
+<app-confirmation-dialog
+  [open]="pendingDelete() !== null"
+  heading="Delete this property?"
+  [message]="deleteMessage()"
+  confirmLabel="Delete property"
+  busyLabel="Deleting…"
+  [danger]="true"
+  [busy]="deleting()"
+  (confirm)="confirmDelete()"
+  (cancel)="pendingDelete.set(null)"
+/>

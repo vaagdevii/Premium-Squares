@@ -1,0 +1,94 @@
+:host {
+  display: block;
+}
+
+.footer {
+  background: var(--primary);
+  color: var(--on-primary-muted);
+  font-size: 0.9375rem;
+}
+
+.footer__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px 24px;
+  padding-block: 48px 36px;
+}
+
+.footer__name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-heading);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+/* On phones the brand block spans both columns; the link lists sit side by side. */
+.footer__brand {
+  grid-column: 1 / -1;
+}
+
+.footer__mark {
+  width: 34px;
+  height: 34px;
+}
+
+.footer__text {
+  margin-top: 16px;
+  max-width: 40ch;
+}
+
+.footer__heading {
+  margin-bottom: 14px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+li a,
+li span {
+  display: inline-block;
+  padding: 7px 0;
+}
+
+li a {
+  transition: color 0.25s var(--ease);
+
+  &:hover {
+    color: #ffffff;
+  }
+}
+
+/* Copyright and credit: stacked on phones, either end of the line when there is room. */
+.footer__base {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 24px;
+  padding-block: 22px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 0.8125rem;
+}
+
+@media (min-width: 768px) {
+  .footer__brand {
+    grid-column: auto;
+  }
+
+  .footer__mark {
+    width: 40px;
+    height: 40px;
+  }
+
+  .footer__grid {
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 56px;
+    padding-block: 88px 64px;
+  }
+}

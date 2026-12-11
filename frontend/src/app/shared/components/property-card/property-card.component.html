@@ -1,0 +1,47 @@
+<article class="card">
+  <a class="card__media" [routerLink]="detailsLink()" tabindex="-1" aria-hidden="true">
+    <app-smart-image
+      [src]="image()"
+      [alt]="property().name + ' in ' + property().location"
+      label="Photo coming soon"
+    />
+    <span class="card__badges">
+      @if (property().isSample) {
+        <span class="badge badge--sample">Sample listing</span>
+      }
+      @if (property().featured) {
+        <span class="badge">Featured</span>
+      }
+    </span>
+  </a>
+
+  <div class="card__body">
+    <p class="card__type">{{ property().propertyType }} · {{ property().status }}</p>
+    <h3 class="card__name">
+      <a [routerLink]="detailsLink()">{{ property().name }}</a>
+    </h3>
+    <p class="card__location">{{ property().location }}, {{ property().city }}</p>
+
+    <ul class="card__facts" aria-label="Property details">
+      @if (property().bedrooms) {
+        <li>{{ property().bedrooms }} Beds</li>
+      }
+      @if (property().bathrooms) {
+        <li>{{ property().bathrooms }} Baths</li>
+      }
+      <li>{{ property().area | number }} sq ft</li>
+    </ul>
+
+    <app-compare-button class="card__compare" [slug]="property().slug" [name]="property().name" />
+
+    <div class="card__footer">
+      <p class="card__price">{{ property().price | inrPrice }}</p>
+      <a class="card__link" [routerLink]="detailsLink()" [attr.aria-label]="'View property: ' + property().name">
+        View Property
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </a>
+    </div>
+  </div>
+</article>

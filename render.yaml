@@ -1,0 +1,47 @@
+# Render Blueprint for the Premium Squares API.
+# Secrets are marked `sync: false`: Render asks for them when the Blueprint is
+# created, and they are never stored in this file or in Git.
+services:
+  - type: web
+    name: premium-squares-api
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: backend
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: NODE_ENV
+        value: production
+      - key: PUBLIC_API_URL
+        value: https://api.premiumsquares.in
+      - key: FRONTEND_URL
+        value: https://premiumsquares.in,https://www.premiumsquares.in
+      - key: ADMIN_URL
+        value: https://premiumsquares.in/admin
+      - key: COOKIE_SAMESITE
+        value: lax
+      - key: JWT_EXPIRES_IN
+        value: 8h
+      - key: STORAGE_PROVIDER
+        value: cloudinary
+      - key: UPLOAD_MAX_FILE_MB
+        value: "8"
+      - key: CLOUDINARY_FOLDER
+        value: premium-squares/properties
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MONGODB_URI
+        sync: false
+      - key: WHATSAPP_NUMBER
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false

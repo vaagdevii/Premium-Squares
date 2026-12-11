@@ -1,0 +1,50 @@
+<div class="emi">
+  <form class="emi__form" [formGroup]="form" novalidate (submit)="$event.preventDefault()">
+    <div class="field">
+      <label for="emi-price">Property price (₹)</label>
+      <input id="emi-price" type="number" formControlName="price" min="1" step="1" inputmode="numeric" [class.is-invalid]="invalid('price')" />
+    </div>
+
+    <div class="field">
+      <label for="emi-down">Down payment (₹)</label>
+      <input id="emi-down" type="number" formControlName="downPayment" min="0" step="1" inputmode="numeric" [class.is-invalid]="invalid('downPayment')" />
+    </div>
+
+    <div class="field">
+      <label for="emi-rate">Interest rate (% a year)</label>
+      <input id="emi-rate" type="number" formControlName="annualRate" min="0" [max]="maxRate" step="0.05" inputmode="decimal" [class.is-invalid]="invalid('annualRate')" />
+    </div>
+
+    <div class="field">
+      <label for="emi-years">Loan tenure (years)</label>
+      <input id="emi-years" type="number" formControlName="years" min="1" [max]="maxYears" step="1" inputmode="numeric" [class.is-invalid]="invalid('years')" />
+    </div>
+  </form>
+
+  <div class="emi__result" aria-live="polite">
+    @if (result(); as result) {
+      <p class="emi__label">Monthly EMI</p>
+      <p class="emi__value">{{ result.monthlyEmi }}</p>
+
+      <div class="emi__bar" role="img" [attr.aria-label]="'Interest is ' + result.interestShare + '% of the total repayment'">
+        <span [style.width.%]="100 - result.interestShare"></span>
+      </div>
+      <ul class="emi__legend">
+        <li><span class="dot dot--principal"></span>Principal</li>
+        <li><span class="dot dot--interest"></span>Interest</li>
+      </ul>
+
+      <dl class="emi__rows">
+        <div><dt>Loan amount</dt><dd>{{ result.loanAmount }}</dd></div>
+        <div><dt>Total interest</dt><dd>{{ result.totalInterest }}</dd></div>
+        <div><dt>Total payable</dt><dd>{{ result.totalPayable }}</dd></div>
+      </dl>
+    } @else {
+      <p class="emi__problem">{{ problem() }}</p>
+    }
+  </div>
+</div>
+
+<p class="emi__note">
+  An estimate for guidance only. Actual repayments depend on your lender's rate, fees and terms.
+</p>

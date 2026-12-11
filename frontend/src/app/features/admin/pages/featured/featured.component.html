@@ -1,0 +1,47 @@
+<div class="page-head">
+  <div>
+    <h1>Featured properties</h1>
+    <p class="page-head__sub">These appear on the home page, in this order.</p>
+  </div>
+  <a class="btn btn--outline" routerLink="/admin/properties">Choose from properties</a>
+</div>
+
+<section class="panel" aria-label="Featured properties">
+  @if (status() === 'loading') {
+    <app-loading-spinner label="Loading featured properties…" />
+  } @else if (status() === 'error') {
+    <div class="panel__body">
+      <app-error-state heading="We could not load the featured properties" (retry)="load()" />
+    </div>
+  } @else if (items().length === 0) {
+    <p class="panel__empty">
+      Nothing is featured yet. Open Properties and choose "Feature" on the ones you want on the home page.
+    </p>
+  } @else {
+    <ol class="list">
+      @for (property of items(); track property.id; let i = $index; let first = $first; let last = $last) {
+        <li class="row">
+          <span class="row__position" aria-hidden="true">{{ i + 1 }}</span>
+          <span class="row__thumb">
+            <app-smart-image [src]="thumbnail(property)" alt="" />
+          </span>
+          <span class="row__text">
+            <span class="cell-main">{{ property.name }}</span>
+            <span class="cell-sub">{{ property.location }}, {{ property.city }}</span>
+          </span>
+          <span class="row__actions">
+            <button type="button" class="link-btn" [disabled]="first || saving()" (click)="move(i, -1)" [attr.aria-label]="'Move ' + property.name + ' up'">
+              ↑
+            </button>
+            <button type="button" class="link-btn" [disabled]="last || saving()" (click)="move(i, 1)" [attr.aria-label]="'Move ' + property.name + ' down'">
+              ↓
+            </button>
+            <button type="button" class="link-btn link-btn--danger" [disabled]="saving()" (click)="remove(property)">
+              Remove
+            </button>
+          </span>
+        </li>
+      }
+    </ol>
+  }
+</section>

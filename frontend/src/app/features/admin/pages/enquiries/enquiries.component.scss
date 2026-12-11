@@ -1,0 +1,84 @@
+:host {
+  display: block;
+}
+
+.filters {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+}
+
+.enquiries {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.enquiry {
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--border);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.enquiry__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.enquiry__status .input {
+  min-height: 40px;
+  padding-block: 6px;
+  font-size: 0.875rem;
+}
+
+.enquiry__contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-top: 10px;
+
+  a {
+    color: var(--primary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  span {
+    color: var(--muted);
+  }
+}
+
+.link-btn {
+  margin: 6px 0 0 -10px;
+}
+
+.enquiry__message {
+  margin-top: 6px;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+}
+
+@media (min-width: 720px) {
+  .filters {
+    grid-template-columns: minmax(0, 420px) 200px;
+  }
+}

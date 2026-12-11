@@ -1,0 +1,40 @@
+<footer class="footer on-dark">
+  <div class="container footer__grid">
+    <div class="footer__brand">
+      <p class="footer__name">
+        <img class="brand-logo footer__mark" [src]="site.logo" alt="" width="40" height="40">
+        {{ site.name }}
+      </p>
+      <p class="footer__text">{{ site.description }}</p>
+    </div>
+
+    <nav aria-label="Footer">
+      <p class="footer__heading">Explore</p>
+      <ul>
+        @for (link of links; track link.label) {
+          <li><a [routerLink]="link.path" [fragment]="link.fragment">{{ link.label }}</a></li>
+        }
+      </ul>
+    </nav>
+
+    <div>
+      <p class="footer__heading">Follow</p>
+      <ul>
+        @for (social of socials; track social.label) {
+          <li>
+            @if (social.url) {
+              <a [href]="social.url" target="_blank" rel="noopener noreferrer">{{ social.label }}</a>
+            } @else {
+              <span>{{ social.label }}</span>
+            }
+          </li>
+        }
+      </ul>
+    </div>
+  </div>
+
+  <div class="container footer__base">
+    <p>&copy; {{ year }} {{ site.name }}. All rights reserved.</p>
+    <p>Designed by VAutomateAI</p>
+  </div>
+</footer>

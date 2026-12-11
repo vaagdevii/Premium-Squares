@@ -1,0 +1,111 @@
+:host {
+  display: block;
+}
+
+.bar {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 90;
+  background: var(--primary);
+  color: #ffffff;
+  box-shadow: 0 -8px 28px -14px rgba(11, 31, 51, 0.5);
+  animation: bar-in 0.35s var(--ease) both;
+}
+
+.bar__inner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-block: 12px;
+}
+
+.bar__count {
+  flex-shrink: 0;
+  font-size: 0.875rem;
+  color: var(--on-primary-muted);
+
+  strong {
+    font-weight: 600;
+    color: #ffffff;
+  }
+}
+
+/* Names are shown where there is room; on phones the count is enough. */
+.bar__items {
+  display: none;
+  flex: 1;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+    padding-left: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 999px;
+    font-size: 0.8125rem;
+  }
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  button {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--on-primary-muted);
+    font-size: 1.125rem;
+    line-height: 1;
+    cursor: pointer;
+
+    &:hover {
+      color: #ffffff;
+    }
+  }
+}
+
+.bar__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.bar__clear {
+  min-height: 42px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: var(--on-primary-muted);
+  font-size: 0.875rem;
+  cursor: pointer;
+
+  &:hover {
+    color: #ffffff;
+  }
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline-color: #ffffff;
+}
+
+@media (min-width: 768px) {
+  .bar__items {
+    display: flex;
+  }
+}
+
+@keyframes bar-in {
+  from {
+    transform: translateY(100%);
+  }
+}

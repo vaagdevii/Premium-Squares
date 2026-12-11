@@ -1,0 +1,46 @@
+:host {
+  display: block;
+}
+
+.search {
+  max-width: 420px;
+}
+
+.property {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.property__thumb {
+  flex-shrink: 0;
+  width: 64px;
+  height: 48px;
+  border-radius: 4px;
+  background: var(--surface);
+  overflow: hidden;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.property__place {
+  display: block;
+}
+
+.tag {
+  margin-left: 8px;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+}

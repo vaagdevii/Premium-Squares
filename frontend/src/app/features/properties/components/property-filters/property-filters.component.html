@@ -1,0 +1,99 @@
+<form class="filters" [formGroup]="form" role="search" aria-label="Filter properties" (submit)="$event.preventDefault()">
+  <div class="filters__top">
+    <div class="field field--search">
+      <label for="filter-search">Search</label>
+      <div class="search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <circle cx="11" cy="11" r="6.5" />
+          <path d="m20 20-4.200-4.200" stroke-linecap="round" />
+        </svg>
+        <input
+          id="filter-search"
+          type="search"
+          formControlName="search"
+          placeholder="Search properties"
+          autocomplete="off"
+          maxlength="80"
+        />
+      </div>
+    </div>
+
+    <button
+      type="button"
+      class="btn btn--outline filters__toggle"
+      [attr.aria-expanded]="expanded()"
+      aria-controls="filter-panel"
+      (click)="toggle()"
+    >
+      Filters
+      @if (activeCount() > 0) {
+        <span class="filters__count" [attr.aria-label]="activeCount() + ' active'">{{ activeCount() }}</span>
+      }
+    </button>
+  </div>
+
+  <div id="filter-panel" class="filters__panel" [class.is-open]="expanded()">
+    <div class="field">
+      <label for="filter-location">Location</label>
+      <select id="filter-location" formControlName="location">
+        <option value="">All locations</option>
+        @for (location of locations(); track location) {
+          <option [value]="location">{{ location }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="filter-type">Property type</label>
+      <select id="filter-type" formControlName="propertyType">
+        <option value="">All types</option>
+        @for (type of types; track type) {
+          <option [value]="type">{{ type }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="filter-price">Price range</label>
+      <select id="filter-price" formControlName="priceRange">
+        <option value="">Any price</option>
+        @for (range of priceRanges; track range.key) {
+          <option [value]="range.key">{{ range.label }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="filter-beds">Bedrooms</label>
+      <select id="filter-beds" formControlName="bedrooms">
+        <option value="">Any</option>
+        @for (option of bedroomOptions; track option.value) {
+          <option [value]="option.value">{{ option.label }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="filter-status">Status</label>
+      <select id="filter-status" formControlName="status">
+        <option value="">Any status</option>
+        @for (status of statuses; track status) {
+          <option [value]="status">{{ status }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="filter-sort">Sort by</label>
+      <select id="filter-sort" formControlName="sort">
+        @for (option of sortOptions; track option.value) {
+          <option [value]="option.value">{{ option.label }}</option>
+        }
+      </select>
+    </div>
+
+    @if (activeCount() > 0) {
+      <button type="button" class="filters__clear" (click)="clear()">Clear filters</button>
+    }
+  </div>
+</form>

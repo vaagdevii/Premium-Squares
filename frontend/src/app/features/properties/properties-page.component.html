@@ -1,0 +1,52 @@
+<app-page-header
+  eyebrow="The collection"
+  heading="Explore Properties"
+  lead="Search the collection and narrow it by location, type, price and size."
+/>
+
+<section class="listing" aria-label="Properties">
+  <div class="container">
+    <app-property-filters [query]="query()" [locations]="locations()" (queryChange)="applyQuery($event)" />
+
+    <p class="listing__summary" role="status" aria-live="polite">{{ summary() }}</p>
+
+    @switch (state().status) {
+      @case ('loading') {
+        <app-loading-spinner label="Loading properties…" />
+      }
+      @case ('error') {
+        <app-error-state
+          heading="We could not load the properties"
+          message="Please check your connection and try again."
+          (retry)="retry()"
+        />
+      }
+      @case ('ready') {
+        @let result = listing();
+
+        @if (!result || result.items.length === 0) {
+          <app-empty-state
+            heading="No properties match your search"
+            [message]="hasFilters() ? 'Try removing a filter or widening the price range.' : 'Properties will appear here once they are published.'"
+            [actionLabel]="hasFilters() ? 'Clear filters' : ''"
+            (action)="clearFilters()"
+          />
+        } @else {
+          <ul class="listing__grid">
+            @for (property of result.items; track property.slug) {
+              <li>
+                <app-property-card [property]="property" />
+              </li>
+            }
+          </ul>
+
+          <app-pagination class="listing__pagination" [page]="result.page" [totalPages]="result.totalPages" />
+
+          @if (hasSamples()) {
+            <p class="listing__note">Sample listings shown for demonstration. They are not real properties.</p>
+          }
+        }
+      }
+    }
+  </div>
+</section>

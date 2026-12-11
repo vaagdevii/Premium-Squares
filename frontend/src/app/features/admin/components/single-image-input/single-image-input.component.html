@@ -1,0 +1,39 @@
+<div class="field">
+  <span class="field__label" [id]="inputId() + '-label'">{{ label() }}</span>
+
+  <div class="picker" [class.picker--portrait]="shape() === 'portrait'">
+    <div class="picker__frame" [class.is-empty]="!preview()">
+      @if (preview()) {
+        <img [src]="preview()" alt="" [style.object-fit]="fit()" />
+      } @else {
+        <span>No image</span>
+      }
+    </div>
+
+    <div class="picker__actions">
+      <label class="btn btn--outline btn--sm" [class.is-busy]="uploading()">
+        <input
+          type="file"
+          class="visually-hidden"
+          [id]="inputId()"
+          [accept]="accept"
+          [disabled]="uploading()"
+          [attr.aria-labelledby]="inputId() + '-label'"
+          (change)="onPicked($event)"
+        />
+        {{ uploading() ? 'Uploading…' : preview() ? 'Replace' : 'Upload' }}
+      </label>
+
+      @if (preview() && !uploading()) {
+        <button type="button" class="link-btn link-btn--danger" (click)="remove()">Remove</button>
+      }
+    </div>
+  </div>
+
+  @if (hint()) {
+    <p class="field__hint">{{ hint() }}</p>
+  }
+  @if (error()) {
+    <p class="field__error" role="alert">{{ error() }}</p>
+  }
+</div>

@@ -1,0 +1,45 @@
+:host {
+  display: block;
+}
+
+.cta {
+  background: var(--primary);
+  color: #ffffff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.cta__inner {
+  padding-block: var(--section-y);
+}
+
+.cta__title {
+  max-width: 16ch;
+  font-size: clamp(1.75rem, 1.15rem + 3vw, 3.5rem);
+  font-weight: 400;
+  color: #ffffff;
+}
+
+.cta__text {
+  margin-top: 14px;
+  font-size: clamp(0.9375rem, 0.9rem + 0.3vw, 1.0625rem);
+  color: var(--on-primary-muted);
+}
+
+.cta__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+@media (min-width: 560px) {
+  .cta__actions {
+    flex-direction: row;
+    gap: 12px;
+    margin-top: 36px;
+  }
+
+  .cta__text {
+    margin-top: 20px;
+  }
+}

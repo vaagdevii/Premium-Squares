@@ -1,0 +1,52 @@
+<div class="scroll" tabindex="0" role="region" aria-label="Property comparison, scrolls sideways">
+  <table [style.--columns]="properties().length">
+    <caption class="visually-hidden">
+      Comparison of {{ properties().length }} properties
+    </caption>
+
+    <thead>
+      <tr>
+        <td class="corner"></td>
+        @for (property of properties(); track property.slug) {
+          <th scope="col">
+            <a class="photo" [routerLink]="['/properties', property.slug]" tabindex="-1" aria-hidden="true">
+              <app-smart-image [src]="image(property)" alt="" label="Photo coming soon" />
+            </a>
+            <a class="name" [routerLink]="['/properties', property.slug]">{{ property.name }}</a>
+            <button type="button" class="remove" (click)="remove.emit(property.slug)" [attr.aria-label]="'Remove ' + property.name + ' from comparison'">
+              Remove
+            </button>
+          </th>
+        }
+      </tr>
+    </thead>
+
+    <tbody>
+      @for (row of rows(); track row.label) {
+        <tr>
+          <th scope="row">{{ row.label }}</th>
+          @for (value of row.values; track $index) {
+            <td>{{ value }}</td>
+          }
+        </tr>
+      }
+
+      <tr>
+        <th scope="row">Amenities</th>
+        @for (property of properties(); track property.slug) {
+          <td>
+            @if (property.amenities.length > 0) {
+              <ul>
+                @for (amenity of property.amenities; track amenity) {
+                  <li>{{ amenity }}</li>
+                }
+              </ul>
+            } @else {
+              —
+            }
+          </td>
+        }
+      </tr>
+    </tbody>
+  </table>
+</div>

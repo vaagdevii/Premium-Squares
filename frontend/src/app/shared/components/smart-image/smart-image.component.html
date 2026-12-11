@@ -1,0 +1,24 @@
+@if (src() && !failed()) {
+  <img
+    #img
+    [src]="src()"
+    [alt]="alt()"
+    [style.object-fit]="fit()"
+    [attr.loading]="priority() ? 'eager' : 'lazy'"
+    [attr.fetchpriority]="priority() ? 'high' : null"
+    decoding="async"
+    (error)="failed.set(true)"
+  />
+} @else {
+  <div
+    class="placeholder"
+    [class.placeholder--dark]="tone() === 'dark'"
+    [attr.role]="alt() ? 'img' : null"
+    [attr.aria-label]="alt() || null"
+    [attr.aria-hidden]="alt() ? null : 'true'"
+  >
+    @if (label()) {
+      <span>{{ label() }}</span>
+    }
+  </div>
+}

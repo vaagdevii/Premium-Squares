@@ -1,0 +1,39 @@
+<section id="partners" class="section section--surface" aria-labelledby="partners-title">
+  <div class="container">
+    <div class="partners__head" appReveal>
+      <p class="eyebrow">Working together</p>
+      <h2 id="partners-title" class="section-title">Our Partners</h2>
+    </div>
+
+    <ul class="partners" [attr.data-density]="density()" appReveal>
+      @for (partner of items(); track $index) {
+        <li class="partners__item">
+          @if (partner.link) {
+            <a
+              class="partners__tile"
+              [href]="partner.link"
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+              [attr.aria-label]="partner.name + ' (opens in a new tab)'"
+            >
+              <ng-container [ngTemplateOutlet]="logo" [ngTemplateOutletContext]="{ $implicit: partner }" />
+            </a>
+          } @else {
+            <div class="partners__tile">
+              <ng-container [ngTemplateOutlet]="logo" [ngTemplateOutletContext]="{ $implicit: partner }" />
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  </div>
+</section>
+
+<ng-template #logo let-partner>
+  @if (partner.logoUrl) {
+    <app-smart-image [src]="partner.logoUrl" [alt]="partner.name" fit="contain" [label]="partner.name" />
+  } @else {
+    <!-- A partner added without a logo is shown by name. -->
+    <span class="partners__name">{{ partner.name }}</span>
+  }
+</ng-template>

@@ -1,0 +1,55 @@
+<header class="nav" [class.nav--transparent]="transparent()" [class.on-dark]="transparent()">
+  <div class="container nav__bar">
+    <a class="nav__brand" routerLink="/" (click)="closeMenu()" [attr.aria-label]="siteName + ' home'">
+      <img class="brand-logo nav__mark" [src]="logo" alt="" width="32" height="32">
+      <span class="nav__name">{{ siteName }}</span>
+    </a>
+
+    <nav class="nav__links" aria-label="Primary">
+      <ul>
+        @for (link of links(); track link.label) {
+          <li>
+            @if (link.fragment) {
+              <a [routerLink]="link.path" [fragment]="link.fragment">{{ link.label }}</a>
+            } @else {
+              <a
+                [routerLink]="link.path"
+                routerLinkActive="is-active"
+                [routerLinkActiveOptions]="{ exact: link.exact ?? false }"
+                >{{ link.label }}</a
+              >
+            }
+          </li>
+        }
+      </ul>
+    </nav>
+
+    <a class="btn btn--sm nav__cta" [class.btn--light]="transparent()" [class.btn--primary]="!transparent()" routerLink="/contact">
+      Enquire
+    </a>
+
+    <button
+      type="button"
+      class="nav__toggle"
+      [attr.aria-expanded]="menuOpen()"
+      aria-controls="mobile-menu"
+      (click)="toggleMenu()"
+    >
+      <span class="visually-hidden">{{ menuOpen() ? 'Close menu' : 'Open menu' }}</span>
+      <span class="nav__toggle-icon" [class.is-open]="menuOpen()" aria-hidden="true"><span></span><span></span></span>
+    </button>
+  </div>
+
+  <div id="mobile-menu" class="nav__panel" [class.is-open]="menuOpen()" [attr.inert]="menuOpen() ? null : ''">
+    <nav class="container" aria-label="Mobile">
+      <ul>
+        @for (link of links(); track link.label) {
+          <li>
+            <a [routerLink]="link.path" [fragment]="link.fragment" (click)="closeMenu()">{{ link.label }}</a>
+          </li>
+        }
+      </ul>
+      <a class="btn btn--primary nav__panel-cta" routerLink="/contact" (click)="closeMenu()">Enquire</a>
+    </nav>
+  </div>
+</header>

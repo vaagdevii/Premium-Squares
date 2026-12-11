@@ -1,0 +1,150 @@
+<div class="page-head">
+  <div>
+    <a class="back" routerLink="/admin/properties">← Properties</a>
+    <h1>{{ editing() ? 'Edit property' : 'Add property' }}</h1>
+  </div>
+  @if (editing() && slug()) {
+    <a class="btn btn--outline" [href]="'/properties/' + slug()" target="_blank" rel="noopener">Preview ↗</a>
+  }
+</div>
+
+@if (loadState() === 'loading') {
+  <app-loading-spinner label="Loading property…" />
+} @else if (loadState() === 'error') {
+  <app-error-state heading="We could not load this property" (retry)="load()" />
+} @else {
+  <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (formError()) {
+      <p class="alert" role="alert">{{ formError() }}</p>
+    }
+
+    <section class="panel" aria-labelledby="section-basics">
+      <div class="panel__head"><h2 id="section-basics">Basics</h2></div>
+      <div class="panel__body form-grid form-grid--2">
+        <div class="field span-all">
+          <label class="field__label" for="property-name">Name</label>
+          <input id="property-name" class="input" type="text" formControlName="name" maxlength="160"
+            [class.is-invalid]="errorFor('name')" [attr.aria-invalid]="!!errorFor('name')" />
+          @if (errorFor('name'); as message) { <p class="field__error">{{ message }}</p> }
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="property-propertyType">Property type</label>
+          <select id="property-propertyType" class="input" formControlName="propertyType">
+            @for (type of types; track type) { <option [value]="type">{{ type }}</option> }
+          </select>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="property-status">Status</label>
+          <select id="property-status" class="input" formControlName="status">
+            @for (status of statuses; track status) { <option [value]="status">{{ status }}</option> }
+          </select>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="property-price">Price (₹)</label>
+          <input id="property-price" class="input" type="number" formControlName="price" min="0" step="1" inputmode="numeric"
+            [class.is-invalid]="errorFor('price')" [attr.aria-invalid]="!!errorFor('price')" />
+          <p class="field__hint">In rupees, without commas. For example 12500000 for ₹1.25 Crore.</p>
+          @if (errorFor('price'); as message) { <p class="field__error">{{ message }}</p> }
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="property-area">Area (sq ft)</label>
+          <input id="property-area" class="input" type="number" formControlName="area" min="1" step="1" inputmode="numeric"
+            [class.is-invalid]="errorFor('area')" [attr.aria-invalid]="!!errorFor('area')" />
+          @if (errorFor('area'); as message) { <p class="field__error">{{ message }}</p> }
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="property-bedrooms">Bedrooms</label>
+          <input id="property-bedrooms" class="input" type="number" formControlName="bedrooms" min="0" max="50" step="1" inputmode="numeric"
+            [class.is-invalid]="errorFor('bedrooms')" [attr.aria-invalid]="!!errorFor('bedrooms')" />
+          <p class="field__hint">Leave empty for plots and commercial spaces.</p>
+          @if (errorFor('bedrooms'); as message) { <p class="field__error">{{ message }}</p> }
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="property-bathrooms">Bathrooms</label>
+          <input id="property-bathrooms" class="input" type="number" formControlName="bathrooms" min="0" max="50" step="1" inputmode="numeric"
+            [class.is-invalid]="errorFor('bathrooms')" [attr.aria-invalid]="!!errorFor('bathrooms')" />
+          @if (errorFor('bathrooms'); as message) { <p class="field__error">{{ message }}</p> }
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="section-location">
+      <div class="panel__head"><h2 id="section-location">Location</h2></div>
+      <div class="panel__body form-grid form-grid--3">
+        <div class="field">
+          <label class="field__label" for="property-location">Locality</label>
+          <input id="property-location" class="input" type="text" formControlName="location" maxlength="160"
+            [class.is-invalid]="errorFor('location')" [attr.aria-invalid]="!!errorFor('location')" />
+          @if (errorFor('location'); as message) { <p class="field__error">{{ message }}</p> }
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="property-city">City</label>
+          <input id="property-city" class="input" type="text" formControlName="city" maxlength="120"
+            [class.is-invalid]="errorFor('city')" [attr.aria-invalid]="!!errorFor('city')" />
+          @if (errorFor('city'); as message) { <p class="field__error">{{ message }}</p> }
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="property-state">State</label>
+          <input id="property-state" class="input" type="text" formControlName="state" maxlength="120"
+            [class.is-invalid]="errorFor('state')" [attr.aria-invalid]="!!errorFor('state')" />
+          @if (errorFor('state'); as message) { <p class="field__error">{{ message }}</p> }
+        </div>
+
+        <div class="field span-all">
+          <label class="field__label" for="property-mapUrl">Google Maps link</label>
+          <input id="property-mapUrl" class="input" type="url" formControlName="mapUrl" placeholder="https://maps.google.com/…" inputmode="url"
+            [class.is-invalid]="errorFor('mapUrl')" [attr.aria-invalid]="!!errorFor('mapUrl')" />
+          <p class="field__hint">Open the place in Google Maps, choose Share, and paste the link here.</p>
+          @if (errorFor('mapUrl'); as message) { <p class="field__error">{{ message }}</p> }
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="section-photos">
+      <div class="panel__head"><h2 id="section-photos">Photos</h2></div>
+      <div class="panel__body">
+        <app-image-uploader [(images)]="images" [(cover)]="cover" />
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="section-details">
+      <div class="panel__head"><h2 id="section-details">Details</h2></div>
+      <div class="panel__body form-grid form-grid--2">
+        <div class="field span-all">
+          <label class="field__label" for="property-description">Description</label>
+          <textarea id="property-description" class="input" formControlName="description" maxlength="6000" rows="7"
+            [class.is-invalid]="errorFor('description')" [attr.aria-invalid]="!!errorFor('description')"></textarea>
+          @if (errorFor('description'); as message) { <p class="field__error">{{ message }}</p> }
+        </div>
+
+        <app-tag-input label="Amenities" inputId="property-amenities" placeholder="For example Swimming pool" [(items)]="amenities" />
+        <app-tag-input label="Features" inputId="property-features" placeholder="For example Corner unit" [(items)]="features" />
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="section-visibility">
+      <div class="panel__head"><h2 id="section-visibility">Visibility</h2></div>
+      <div class="panel__body">
+        <label class="check">
+          <input type="checkbox" formControlName="featured" />
+          Show in Featured Properties on the home page
+        </label>
+      </div>
+    </section>
+
+    <div class="form__actions">
+      <a class="btn btn--outline" routerLink="/admin/properties">Cancel</a>
+      <button type="submit" class="btn btn--primary" [disabled]="saving()">
+        {{ saving() ? 'Saving…' : editing() ? 'Save changes' : 'Add property' }}
+      </button>
+    </div>
+  </form>
+}

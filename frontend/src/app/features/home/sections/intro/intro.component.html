@@ -1,0 +1,25 @@
+<section id="about" class="section" aria-labelledby="about-title">
+  <div class="container intro">
+    <div class="intro__text" appReveal>
+      <p class="eyebrow">About Premium Squares</p>
+      <h2 id="about-title" class="section-title">A considered approach to property.</h2>
+      <p class="section-lead">
+        Premium Squares focuses on presenting carefully selected properties, each shown with the detail you need to
+        make a confident decision.
+      </p>
+      <p class="intro__body">
+        We believe finding a property should feel calm and clear. That means honest information, thoughtful
+        presentation, and someone to speak with whenever you have a question.
+      </p>
+      <a class="btn btn--outline intro__cta" routerLink="/properties">Explore Properties</a>
+    </div>
+
+    <div class="intro__media" appReveal [revealDelay]="120">
+      <app-smart-image
+        src="/images/about/about.jpg"
+        alt="Interior of a bright, contemporary living space"
+        label="Add /images/about/about.jpg"
+      />
+    </div>
+  </div>
+</section>

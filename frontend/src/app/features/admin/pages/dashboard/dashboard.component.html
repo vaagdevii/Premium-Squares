@@ -1,0 +1,102 @@
+<div class="page-head">
+  <div>
+    <h1>Dashboard</h1>
+    <p class="page-head__sub">An overview of the website and its enquiries.</p>
+  </div>
+  <a class="btn btn--primary" routerLink="/admin/properties/new">Add property</a>
+</div>
+
+@let current = state();
+
+@if (current.status === 'loading') {
+  <app-loading-spinner label="Loading dashboard…" />
+} @else if (current.status === 'error') {
+  <app-error-state heading="We could not load the dashboard" (retry)="retry()" />
+} @else {
+  @let data = current.data;
+
+  <ul class="stats">
+    <li><app-stat-card label="Website visits" [value]="data.totals.visits" /></li>
+    <li><app-stat-card label="Property views" [value]="data.totals.propertyViews" /></li>
+    <li>
+      <app-stat-card
+        label="Enquiries"
+        [value]="data.totals.enquiries"
+        [note]="data.totals.newEnquiries > 0 ? data.totals.newEnquiries + ' awaiting a reply' : ''"
+      />
+    </li>
+    <li><app-stat-card label="Properties" [value]="data.totals.properties" /></li>
+    <li><app-stat-card label="Featured" [value]="data.totals.featured" /></li>
+  </ul>
+
+  <div class="columns">
+    <section class="panel" aria-labelledby="recent-title">
+      <div class="panel__head">
+        <h2 id="recent-title">Recent enquiries</h2>
+        <a class="link-btn" routerLink="/admin/enquiries">View all</a>
+      </div>
+
+      @if (data.recentEnquiries.length === 0) {
+        <p class="panel__empty">No data available yet.</p>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Property</th>
+                <th scope="col">Date</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (enquiry of data.recentEnquiries; track enquiry.id) {
+                <tr>
+                  <td class="cell-main">{{ enquiry.name }}</td>
+                  <td>{{ enquiry.propertyName || 'General enquiry' }}</td>
+                  <td>{{ enquiry.createdAt | date: 'd MMM y' }}</td>
+                  <td>
+                    <span class="tag" [class.tag--new]="enquiry.status === 'new'" [class.tag--done]="enquiry.status === 'closed'">
+                      {{ enquiry.status }}
+                    </span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <section class="panel" aria-labelledby="performance-title">
+      <div class="panel__head">
+        <h2 id="performance-title">Property performance</h2>
+      </div>
+
+      @if (data.propertyPerformance.length === 0) {
+        <p class="panel__empty">No data available yet.</p>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Property</th>
+                <th scope="col">Views</th>
+                <th scope="col">Enquiries</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of data.propertyPerformance; track row.propertyId) {
+                <tr>
+                  <td class="cell-main">{{ row.name }}</td>
+                  <td>{{ row.views | number }}</td>
+                  <td>{{ row.enquiries | number }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  </div>
+}

@@ -1,0 +1,115 @@
+<div class="page-head">
+  <div>
+    <h1>Enquiries</h1>
+    <p class="page-head__sub">Messages sent through the website, newest first.</p>
+  </div>
+</div>
+
+<section class="panel" aria-label="Enquiries">
+  <div class="panel__head">
+    <div class="filters">
+      <label class="visually-hidden" for="enquiry-search">Search enquiries</label>
+      <input
+        id="enquiry-search"
+        class="input"
+        type="search"
+        placeholder="Search by name, phone, email or property"
+        autocomplete="off"
+        maxlength="80"
+        (input)="onSearch($event)"
+      />
+
+      <label class="visually-hidden" for="enquiry-filter">Filter by status</label>
+      <select id="enquiry-filter" class="input" (change)="onFilter($event)">
+        <option value="">All statuses</option>
+        @for (status of statuses; track status.value) {
+          <option [value]="status.value">{{ status.label }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  @let current = state();
+
+  @if (current.status === 'loading') {
+    <app-loading-spinner label="Loading enquiries…" />
+  } @else if (current.status === 'error') {
+    <div class="panel__body">
+      <app-error-state heading="We could not load the enquiries" (retry)="retry()" />
+    </div>
+  } @else if (current.result.items.length === 0) {
+    <p class="panel__empty">
+      {{ search() || filter() ? 'No enquiries match these filters.' : 'No data available yet.' }}
+    </p>
+  } @else {
+    <ul class="enquiries">
+      @for (enquiry of current.result.items; track enquiry.id) {
+        <li class="enquiry">
+          <div class="enquiry__top">
+            <div>
+              <p class="cell-main">{{ enquiry.name }}</p>
+              <p class="cell-sub">
+                {{ enquiry.createdAt | date: 'd MMM y, h:mm a' }} · {{ enquiry.propertyName || 'General enquiry' }}
+              </p>
+            </div>
+
+            <div class="enquiry__status">
+              <label class="visually-hidden" [attr.for]="'status-' + enquiry.id">Status of enquiry from {{ enquiry.name }}</label>
+              <select [id]="'status-' + enquiry.id" class="input" (change)="setStatus(enquiry, $event)">
+                @for (status of statuses; track status.value) {
+                  <option [value]="status.value" [selected]="status.value === enquiry.status">{{ status.label }}</option>
+                }
+              </select>
+            </div>
+          </div>
+
+          <div class="enquiry__contact">
+            <a [href]="'tel:+91' + enquiry.phone">+91 {{ enquiry.phone }}</a>
+            @if (enquiry.email) {
+              <a [href]="'mailto:' + enquiry.email">{{ enquiry.email }}</a>
+            }
+            @if (enquiry.locationPreference) {
+              <span>Prefers: {{ enquiry.locationPreference }}</span>
+            }
+            @if (enquiry.emailStatus === 'sent') {
+              <span class="tag tag--done">Emailed</span>
+            } @else if (enquiry.emailStatus === 'failed') {
+              <span class="tag tag--new" title="The enquiry is saved here, but the email could not be sent.">Email failed</span>
+            }
+          </div>
+
+          @if (enquiry.message) {
+            <button
+              type="button"
+              class="link-btn"
+              [attr.aria-expanded]="expandedId() === enquiry.id"
+              (click)="toggle(enquiry)"
+            >
+              {{ expandedId() === enquiry.id ? 'Hide message' : 'Read message' }}
+            </button>
+            @if (expandedId() === enquiry.id) {
+              <p class="enquiry__message">{{ enquiry.message }}</p>
+            }
+          }
+        </li>
+      }
+    </ul>
+
+    @if (current.result.totalPages > 1) {
+      <div class="pager">
+        <button type="button" class="link-btn" [disabled]="current.result.page <= 1" (click)="goTo(current.result.page - 1)">
+          ← Previous
+        </button>
+        <span>Page {{ current.result.page }} of {{ current.result.totalPages }}</span>
+        <button
+          type="button"
+          class="link-btn"
+          [disabled]="current.result.page >= current.result.totalPages"
+          (click)="goTo(current.result.page + 1)"
+        >
+          Next →
+        </button>
+      </div>
+    }
+  }
+</section>

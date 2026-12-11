@@ -1,0 +1,30 @@
+<section class="section" aria-labelledby="founder-title">
+  <div class="container founder" [class.founder--no-photo]="!photo()">
+    @if (photo()) {
+      <div class="founder__media" appReveal>
+        <app-smart-image [src]="photo()" [alt]="'Portrait of ' + (founder().name || 'the founder')" label="Photo coming soon" />
+      </div>
+    }
+
+    <div class="founder__text" appReveal [revealDelay]="120">
+      <p class="eyebrow">A message from the founder</p>
+
+      @if (paragraphs().length > 0) {
+        <blockquote class="founder__message">
+          @for (paragraph of paragraphs(); track $index) {
+            <p>{{ paragraph }}</p>
+          }
+        </blockquote>
+      }
+
+      @if (founder().name) {
+        <h2 id="founder-title" class="founder__name">{{ founder().name }}</h2>
+      } @else {
+        <h2 id="founder-title" class="visually-hidden">Founder</h2>
+      }
+      @if (founder().role) {
+        <p class="founder__role">{{ founder().role }}</p>
+      }
+    </div>
+  </div>
+</section>

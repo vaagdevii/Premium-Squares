@@ -1,0 +1,200 @@
+<div class="page-head">
+  <div>
+    <h1>Site content</h1>
+    <p class="page-head__sub">The founder, partners and contact settings shown on the website.</p>
+  </div>
+</div>
+
+@if (status() === 'loading') {
+  <app-loading-spinner label="Loading site content…" />
+} @else if (status() === 'error') {
+  <app-error-state heading="We could not load the site content" (retry)="load()" />
+} @else {
+  <div class="stack">
+    <!-- Founder -->
+    <section class="panel" aria-labelledby="founder-heading">
+      <div class="panel__head">
+        <h2 id="founder-heading">Founder</h2>
+      </div>
+      <form class="panel__body form-grid form-grid--2" (submit)="$event.preventDefault(); saveFounder()" novalidate>
+        @if (founderError()) {
+          <p class="alert span-all" role="alert">{{ founderError() }}</p>
+        }
+
+        <div class="field">
+          <label class="field__label" for="founder-name">Name</label>
+          <input id="founder-name" class="input" type="text" maxlength="120" [value]="founder().name" (input)="setFounderText('name', $event)" />
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="founder-role">Role</label>
+          <input
+            id="founder-role"
+            class="input"
+            type="text"
+            maxlength="120"
+            placeholder="For example Founder"
+            [value]="founder().role"
+            (input)="setFounderText('role', $event)"
+          />
+        </div>
+
+        <div class="field span-all">
+          <label class="field__label" for="founder-message">Message</label>
+          <textarea
+            id="founder-message"
+            class="input"
+            rows="7"
+            maxlength="3000"
+            [value]="founder().message"
+            (input)="setFounderText('message', $event)"
+          ></textarea>
+          <p class="field__hint">Leave a blank line between paragraphs. {{ founder().message.length }} of 3000 characters.</p>
+        </div>
+
+        <app-single-image-input
+          class="span-all"
+          label="Photo"
+          inputId="founder-photo"
+          shape="portrait"
+          hint="A portrait works best, taller than it is wide."
+          [image]="founder().photo"
+          (imageChange)="setFounderPhoto($event)"
+        />
+
+        <div class="actions span-all">
+          <p class="field__hint">The section appears on the home page once a name or message is saved.</p>
+          <button type="submit" class="btn btn--primary" [disabled]="savingFounder()">
+            {{ savingFounder() ? 'Saving…' : 'Save founder' }}
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Partners -->
+    <section class="panel" aria-labelledby="partners-heading">
+      <div class="panel__head">
+        <h2 id="partners-heading">Partners</h2>
+        <button type="button" class="btn btn--outline btn--sm" [disabled]="!canAddPartner()" (click)="addPartner()">
+          Add partner
+        </button>
+      </div>
+
+      <div class="panel__body">
+        @if (partnersError()) {
+          <p class="alert" role="alert">{{ partnersError() }}</p>
+        }
+
+        @if (partners().length === 0) {
+          <p class="field__hint">No partners yet. The Partners section stays hidden on the website until one is added.</p>
+        } @else {
+          <ol class="partners">
+            @for (partner of partners(); track partner.id; let i = $index; let first = $first; let last = $last) {
+              <li class="partner">
+                <div class="partner__head">
+                  <span class="partner__position">{{ i + 1 }}</span>
+                  <div class="partner__order">
+                    <button type="button" class="link-btn" [disabled]="first" (click)="movePartner(i, -1)" [attr.aria-label]="'Move partner ' + (i + 1) + ' up'">
+                      ↑
+                    </button>
+                    <button type="button" class="link-btn" [disabled]="last" (click)="movePartner(i, 1)" [attr.aria-label]="'Move partner ' + (i + 1) + ' down'">
+                      ↓
+                    </button>
+                    <button type="button" class="link-btn link-btn--danger" (click)="removePartner(partner.id)">Remove</button>
+                  </div>
+                </div>
+
+                <div class="form-grid form-grid--2">
+                  <div class="field">
+                    <label class="field__label" [attr.for]="'partner-name-' + partner.id">Name</label>
+                    <input
+                      class="input"
+                      type="text"
+                      maxlength="120"
+                      [id]="'partner-name-' + partner.id"
+                      [class.is-invalid]="nameMissing(partner)"
+                      [attr.aria-invalid]="nameMissing(partner)"
+                      [value]="partner.name"
+                      (input)="setPartnerText(partner.id, 'name', $event)"
+                    />
+                    @if (nameMissing(partner)) {
+                      <p class="field__error">Enter the partner's name.</p>
+                    }
+                  </div>
+
+                  <div class="field">
+                    <label class="field__label" [attr.for]="'partner-site-' + partner.id">
+                      Website <span class="optional">(optional)</span>
+                    </label>
+                    <input
+                      class="input"
+                      type="url"
+                      inputmode="url"
+                      placeholder="https://"
+                      [id]="'partner-site-' + partner.id"
+                      [class.is-invalid]="websiteInvalid(partner)"
+                      [attr.aria-invalid]="websiteInvalid(partner)"
+                      [value]="partner.website"
+                      (input)="setPartnerText(partner.id, 'website', $event)"
+                    />
+                    @if (websiteInvalid(partner)) {
+                      <p class="field__error">Enter a full address starting with http:// or https://</p>
+                    }
+                  </div>
+
+                  <app-single-image-input
+                    class="span-all"
+                    label="Logo"
+                    fit="contain"
+                    hint="A PNG or WebP with a transparent background looks best."
+                    [inputId]="'partner-logo-' + partner.id"
+                    [image]="partner.logo"
+                    (imageChange)="setPartnerLogo(partner.id, $event)"
+                  />
+                </div>
+              </li>
+            }
+          </ol>
+        }
+
+        <div class="actions">
+          <p class="field__hint">{{ partners().length }} of {{ maxPartners }} partners. Changes appear on the website after saving.</p>
+          <button type="button" class="btn btn--primary" [disabled]="savingPartners()" (click)="savePartners()">
+            {{ savingPartners() ? 'Saving…' : 'Save partners' }}
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact settings -->
+    <section class="panel" aria-labelledby="contact-heading">
+      <div class="panel__head">
+        <h2 id="contact-heading">Contact settings</h2>
+      </div>
+      <div class="panel__body settings">
+        <div class="setting">
+          <div>
+            <h3>WhatsApp</h3>
+            @if (whatsappNumber()) {
+              <p>Enquiries open WhatsApp on <strong>+{{ whatsappNumber() }}</strong> with the property details filled in.</p>
+            } @else {
+              <p>Not set. The WhatsApp buttons are hidden on the website.</p>
+            }
+          </div>
+          <span class="tag" [class.tag--done]="whatsappNumber()" [class.tag--muted]="!whatsappNumber()">
+            {{ whatsappNumber() ? 'On' : 'Off' }}
+          </span>
+        </div>
+
+        <div class="setting">
+          <div>
+            <h3>Enquiry emails</h3>
+            <p>The Gmail address and app password are set on the <a routerLink="/admin/settings">Settings</a> page.</p>
+          </div>
+        </div>
+
+        <p class="field__hint">The WhatsApp number is set in the server's settings.</p>
+      </div>
+    </section>
+  </div>
+}

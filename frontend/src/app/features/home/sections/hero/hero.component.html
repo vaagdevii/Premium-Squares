@@ -1,0 +1,29 @@
+<section class="hero on-dark" aria-labelledby="hero-title">
+  <div class="hero__media">
+    <app-smart-image src="/images/hero/hero.jpg" alt="" tone="dark" [priority]="true" />
+  </div>
+  <div class="hero__shade" aria-hidden="true"></div>
+
+  <div class="container hero__content">
+    <p class="hero__eyebrow">Curated real estate</p>
+    <h1 id="hero-title" class="hero__title">
+      Premium Properties.<br />
+      Thoughtfully Presented.
+    </h1>
+    <p class="hero__lead">
+      A considered selection of homes and spaces, shown with clarity and supported by personal assistance.
+    </p>
+    <div class="hero__actions">
+      <a class="btn btn--light" routerLink="/properties">Explore Properties</a>
+      <a class="btn btn--ghost-light" routerLink="/contact">Enquire Now</a>
+      @if (callUrl()) {
+        <a class="btn btn--ghost-light" [href]="callUrl()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>
+          </svg>
+          Call Now
+        </a>
+      }
+    </div>
+  </div>
+</section>

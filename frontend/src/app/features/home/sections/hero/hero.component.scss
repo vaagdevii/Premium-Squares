@@ -1,0 +1,110 @@
+:host {
+  display: block;
+}
+
+.hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  /* Most of a tall phone screen, not all of it, so the next section peeks in. */
+  min-height: min(100svh, 680px);
+  background: var(--primary);
+  color: #ffffff;
+  overflow: hidden;
+}
+
+.hero__media,
+.hero__shade {
+  position: absolute;
+  inset: 0;
+}
+
+.hero__media {
+  animation: hero-settle 1.6s var(--ease) both;
+}
+
+/* Keeps the headline legible over any photograph. */
+.hero__shade {
+  background:
+    linear-gradient(180deg, rgba(11, 31, 51, 0.55) 0%, rgba(11, 31, 51, 0) 28%),
+    linear-gradient(0deg, rgba(11, 31, 51, 0.82) 0%, rgba(11, 31, 51, 0.35) 45%, rgba(11, 31, 51, 0.1) 100%);
+}
+
+.hero__content {
+  position: relative;
+  padding-block: calc(var(--nav-height) + 40px) 48px;
+  animation: hero-rise 0.9s 0.15s var(--ease) both;
+}
+
+.hero__eyebrow {
+  margin-bottom: 14px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--on-primary-muted);
+}
+
+.hero__title {
+  font-size: clamp(2rem, 1.2rem + 4.6vw, 4.75rem);
+  font-weight: 400;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+}
+
+.hero__lead {
+  margin-top: 18px;
+  max-width: 46ch;
+  font-size: clamp(1rem, 0.95rem + 0.3vw, 1.1875rem);
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.hero__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+@media (min-width: 560px) {
+  .hero__actions {
+    flex-direction: row;
+  }
+}
+
+@media (min-width: 768px) {
+  .hero {
+    min-height: 100svh;
+  }
+
+  .hero__content {
+    padding-block: calc(var(--nav-height) + 48px) 96px;
+  }
+
+  .hero__eyebrow {
+    margin-bottom: 20px;
+  }
+
+  .hero__lead {
+    margin-top: 24px;
+  }
+
+  .hero__actions {
+    gap: 12px;
+    margin-top: 36px;
+  }
+}
+
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes hero-settle {
+  from {
+    transform: scale(1.04);
+  }
+}

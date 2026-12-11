@@ -1,0 +1,151 @@
+@let current = state();
+
+@if (current.status === 'loading') {
+  <div class="container holding">
+    <app-loading-spinner label="Loading property…" />
+  </div>
+} @else if (current.status === 'missing') {
+  <div class="container holding">
+    <app-empty-state
+      heading="This property is no longer listed"
+      message="It may have been sold or removed. Browse the collection to see what is available."
+    />
+    <a class="btn btn--primary holding__action" routerLink="/properties">Explore Properties</a>
+  </div>
+} @else if (current.status === 'error') {
+  <div class="container holding">
+    <app-error-state heading="We could not load this property" (retry)="retry()" />
+  </div>
+} @else {
+  @let property = current.property;
+
+  <article class="details">
+    <div class="container">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <ol>
+          <li><a routerLink="/">Home</a></li>
+          <li><a routerLink="/properties">Properties</a></li>
+          <li aria-current="page">{{ property.name }}</li>
+        </ol>
+      </nav>
+
+      <header class="head">
+        <div>
+          <p class="head__badges">
+            <span class="badge">{{ property.status }}</span>
+            @if (property.isSample) {
+              <span class="badge badge--outline">Sample listing</span>
+            }
+          </p>
+          <h1>{{ property.name }}</h1>
+          <p class="head__location">{{ property.location }}, {{ property.city }}, {{ property.state }}</p>
+        </div>
+        <p class="head__price">{{ property.price | inrPrice }}</p>
+      </header>
+
+      <app-property-gallery [images]="property.images" [cover]="property.coverImage" [propertyName]="property.name" />
+
+      <div class="layout">
+        <div class="main">
+          <ul class="facts" aria-label="Property summary">
+            @for (fact of facts(); track fact.label) {
+              <li>
+                <span class="facts__value">{{ fact.value }}</span>
+                <span class="facts__label">{{ fact.label }}</span>
+              </li>
+            }
+          </ul>
+
+          <section class="block" aria-labelledby="about-heading">
+            <h2 id="about-heading">About this property</h2>
+            <p class="description">{{ property.description }}</p>
+          </section>
+
+          @if (property.amenities.length > 0) {
+            <section class="block" aria-labelledby="amenities-heading">
+              <h2 id="amenities-heading">Amenities</h2>
+              <ul class="ticks">
+                @for (amenity of property.amenities; track amenity) {
+                  <li>{{ amenity }}</li>
+                }
+              </ul>
+            </section>
+          }
+
+          @if (property.features.length > 0) {
+            <section class="block" aria-labelledby="features-heading">
+              <h2 id="features-heading">Features</h2>
+              <ul class="ticks">
+                @for (feature of property.features; track feature) {
+                  <li>{{ feature }}</li>
+                }
+              </ul>
+            </section>
+          }
+
+          <section class="block" aria-labelledby="location-heading">
+            <h2 id="location-heading">Location</h2>
+            <p class="location">{{ property.location }}, {{ property.city }}, {{ property.state }}</p>
+            @if (mapUrl()) {
+              <a class="btn btn--outline" [href]="mapUrl()" target="_blank" rel="noopener noreferrer">
+                View on Google Maps
+                <span aria-hidden="true">↗</span>
+                <span class="visually-hidden">(opens in a new tab)</span>
+              </a>
+            }
+          </section>
+
+          <section class="block" aria-labelledby="emi-heading">
+            <h2 id="emi-heading">EMI calculator</h2>
+            <app-emi-calculator [price]="property.price" />
+          </section>
+        </div>
+
+        <aside class="side" aria-label="Enquire about this property">
+          <div class="card">
+            <p class="card__price">{{ property.price | inrPrice }}</p>
+            <p class="card__rate">
+              {{ property.area | number }} sq ft
+              @if (property.area > 0 && property.price > 0) {
+                · ₹{{ property.price / property.area | number: '1.0-0' }} per sq ft
+              }
+            </p>
+
+            <div class="card__actions">
+              @if (whatsappUrl()) {
+                <a class="btn btn--whatsapp" [href]="whatsappUrl()" target="_blank" rel="noopener noreferrer">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                    <path d="M4 5h16v11H9l-5 4z" stroke-linejoin="round" />
+                  </svg>
+                  Enquire on WhatsApp
+                  <span class="visually-hidden">(opens in a new tab)</span>
+                </a>
+              }
+              <button type="button" class="btn btn--primary" (click)="goToEnquiry()">Chat with our agent</button>
+              <app-compare-button [slug]="property.slug" [name]="property.name" variant="block" />
+            </div>
+          </div>
+
+          <div class="card" id="enquire">
+            <h2>Send an enquiry</h2>
+            <app-enquiry-form idPrefix="details" [propertyId]="property.id" [propertyName]="property.name" />
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    @if (similar().length > 0) {
+      <section class="similar" aria-labelledby="similar-heading">
+        <div class="container">
+          <p class="eyebrow">You may also like</p>
+          <h2 id="similar-heading" class="section-title">Similar Properties</h2>
+          <ul class="similar__grid">
+            @for (item of similar(); track item.slug) {
+              <li><app-property-card [property]="item" /></li>
+            }
+          </ul>
+        </div>
+      </section>
+    }
+  </article>
+}
