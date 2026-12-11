@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, model, signal } from '@angular/core';
 import { EMPTY_IMAGE, StoredImage } from '../../../../core/models/site.model';
 import { toApiFailure } from '../../../../core/utils/api-error';
+import { ImageTooLargeError, ORIGINAL_LIMIT_MB } from '../../../../core/utils/prepare-image';
 import { sizedImageUrl } from '../../../../core/utils/image-url';
 import { AdminSiteService } from '../../services/admin-site.service';
 
 const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
-const MAX_FILE_MB = 8;
+const MAX_FILE_MB = ORIGINAL_LIMIT_MB;
 
 /**
  * Chooses one image, such as a portrait or a logo, and uploads it to the
@@ -58,7 +59,7 @@ export class SingleImageInputComponent {
         this.uploading.set(false);
       },
       error: (error: unknown) => {
-        this.error.set(toApiFailure(error).message);
+        this.error.set(error instanceof ImageTooLargeError ? error.message : toApiFailure(error).message);
         this.uploading.set(false);
       }
     });

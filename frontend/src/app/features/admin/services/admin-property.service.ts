@@ -1,6 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { Observable, from, map, switchMap } from 'rxjs';
+import { prepareImage } from '../../../core/utils/prepare-image';
 import { environment } from '../../../../environments/environment';
 import { ApiResponse } from '../../../core/models/api.model';
 import {
@@ -67,12 +68,19 @@ export class AdminPropertyService {
       .pipe(map((response) => response.data.items));
   }
 
-  uploadImages(files: File[]): Observable<PropertyImage[]> {
-    const form = new FormData();
-    files.forEach((file) => form.append('images', file, file.name));
-
-    return this.http
-      .post<ApiResponse<{ images: PropertyImage[] }>>(environment.apiUrl + '/uploads/images', form)
-      .pipe(map((response) => response.data.images));
+  /**
+   * Uploads one image. Large photos are shrunk in the browser first, and
+   * each image travels in its own request, so no request is too big for
+   * the hosting platform.
+   */
+  uploadImage(file: File): Observable<PropertyImage> {
+    return from(prepareImage(file)).pipe(
+      switchMap((prepared) => {
+        const form = new FormData();
+        form.append('images', prepared, prepared.name);
+        return this.http.post<ApiResponse<{ images: PropertyImage[] }>>(environment.apiUrl + '/uploads/images', form);
+      }),
+      map((response) => response.data.images[0])
+    );
   }
 }

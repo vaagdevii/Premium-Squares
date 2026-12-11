@@ -1,0 +1,8 @@
+{
+  "name": "premium-squares",
+  "private": true,
+  "description": "Premium Squares website (frontend/) and API (backend/). Deployed together on Vercel; see DEPLOYMENT.md.",
+  "engines": {
+    "node": "22.x"
+  }
+}

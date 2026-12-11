@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { Observable, from, map, switchMap } from 'rxjs';
+import { prepareImage } from '../../../core/utils/prepare-image';
 import { environment } from '../../../../environments/environment';
 import { ApiResponse } from '../../../core/models/api.model';
 import { Founder, Partner, SiteContent, StoredImage } from '../../../core/models/site.model';
@@ -58,11 +59,12 @@ export class AdminSiteService {
 
   /** Uploads one image to the site area of the image storage. */
   uploadImage(file: File): Observable<StoredImage> {
-    const form = new FormData();
-    form.append('images', file, file.name);
-
-    return this.http
-      .post<ApiResponse<{ images: StoredImage[] }>>(environment.apiUrl + '/uploads/images?area=site', form)
-      .pipe(map((response) => ({ url: response.data.images[0].url, publicId: response.data.images[0].publicId })));
+    return from(prepareImage(file)).pipe(
+      switchMap((prepared) => {
+        const form = new FormData();
+        form.append('images', prepared, prepared.name);
+        return this.http.post<ApiResponse<{ images: StoredImage[] }>>(environment.apiUrl + '/uploads/images?area=site', form);
+      }),
+      map((response) => ({ url: response.data.images[0].url, publicId: response.data.images[0].publicId })));
   }
 }

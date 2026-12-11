@@ -1,11 +1,13 @@
 import { ChangeDetectionStrategy, Component, inject, model, signal } from '@angular/core';
+import { concatMap, from } from 'rxjs';
 import { PropertyImage } from '../../../../core/models/property.model';
 import { toApiFailure } from '../../../../core/utils/api-error';
+import { ImageTooLargeError, ORIGINAL_LIMIT_MB } from '../../../../core/utils/prepare-image';
 import { sizedImageUrl } from '../../../../core/utils/image-url';
 import { AdminPropertyService } from '../../services/admin-property.service';
 
 const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
-const MAX_FILE_MB = 8;
+const MAX_FILE_MB = ORIGINAL_LIMIT_MB;
 const MAX_IMAGES = 30;
 const MAX_PER_UPLOAD = 10;
 
@@ -123,16 +125,18 @@ export class ImageUploaderComponent {
     this.error.set('');
     this.uploading.set(true);
 
-    this.api.uploadImages(files).subscribe({
-      next: (images) => {
-        this.append(images);
-        this.uploading.set(false);
-      },
-      error: (error: unknown) => {
-        this.error.set(toApiFailure(error).message);
-        this.uploading.set(false);
-      }
-    });
+    // One at a time: each photo appears as soon as it is stored, and the
+    // ones already uploaded are kept if a later one fails.
+    from(files)
+      .pipe(concatMap((file) => this.api.uploadImage(file)))
+      .subscribe({
+        next: (image) => this.append([image]),
+        error: (error: unknown) => {
+          this.error.set(error instanceof ImageTooLargeError ? error.message : toApiFailure(error).message);
+          this.uploading.set(false);
+        },
+        complete: () => this.uploading.set(false)
+      });
   }
 
   private check(files: File[]): string {

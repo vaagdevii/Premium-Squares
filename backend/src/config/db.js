@@ -48,6 +48,9 @@ async function connectDatabase() {
 
   const options = {
     serverSelectionTimeoutMS: 10000,
+    // Each Vercel function instance keeps its own connections; a small
+    // pool stays well inside the free database's connection limit.
+    ...(process.env.VERCEL ? { maxPoolSize: 5 } : {}),
     // The local development database is stopped abruptly when the process
     // ends. Waiting for the journal means a saved record is really on disk.
     ...(memoryServer ? { writeConcern: { w: 1, journal: true } } : {})

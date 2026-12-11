@@ -2,6 +2,7 @@ const enquiryService = require('../services/enquiry.service');
 const analyticsService = require('../services/analytics.service');
 const mailService = require('../services/mail.service');
 const { sendSuccess } = require('../utils/apiResponse');
+const { runInBackground } = require('../utils/background');
 
 const THANKS = 'Thank you. We have received your enquiry and will be in touch shortly.';
 
@@ -25,11 +26,14 @@ async function create(req, res) {
   // Saved first: the enquiry is in the admin portal whatever happens next.
   const enquiry = await enquiryService.create(body);
 
-  notify(enquiry).catch((err) => console.error('[mail] Could not record the email outcome: ' + err.message));
-
-  analyticsService
-    .track({ eventType: 'enquiry_submitted', page: '', propertyId: enquiry.propertyId })
-    .catch((err) => console.error('[analytics] Could not record enquiry event:', err.message));
+  runInBackground(
+    notify(enquiry).catch((err) => console.error('[mail] Could not record the email outcome: ' + err.message))
+  );
+  runInBackground(
+    analyticsService
+      .track({ eventType: 'enquiry_submitted', page: '', propertyId: enquiry.propertyId })
+      .catch((err) => console.error('[analytics] Could not record enquiry event:', err.message))
+  );
 
   return sendSuccess(res, { status: 201, message: THANKS });
 }

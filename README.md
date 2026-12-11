@@ -321,16 +321,8 @@ partnerships are stated.
 
 ## Deployment
 
-Full instructions arrive with the deployment phase. In outline:
-
-1. Host the API and the website on the same site, for example `example.com` and
-   `api.example.com`, so the session cookie works with `COOKIE_SAMESITE=lax`.
-2. Set `NODE_ENV=production`, `MONGODB_URI`, a fresh `JWT_SECRET`, `FRONTEND_URL`,
-   `PUBLIC_API_URL` and the Cloudinary values on the API.
-3. Set the production API address in `frontend/src/environments/environment.ts`. It
-   must be a full address, because the website also calls the API while rendering on
-   the server.
-4. Build the website with `npm run build` and run the server bundle it produces.
+The website and the API are deployed together as one Vercel project: the website
+as static files, the API as a function under `/api`. See [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## WhatsApp
 

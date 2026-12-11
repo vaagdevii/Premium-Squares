@@ -53,6 +53,16 @@ const env = {
   }
 };
 
+// On Vercel the website and the API share one address, which the platform
+// provides. Adding it here means FRONTEND_URL does not have to be set.
+for (const host of [process.env.VERCEL_PROJECT_PRODUCTION_URL, process.env.VERCEL_URL]) {
+  const origin = host ? 'https://' + host : '';
+  if (origin && !env.frontendUrls.includes(origin)) env.frontendUrls.push(origin);
+}
+if (process.env.VERCEL && !process.env.FRONTEND_URL) {
+  env.frontendUrls = env.frontendUrls.filter((origin) => !origin.startsWith('http://localhost'));
+}
+
 if (!env.publicApiUrl) env.publicApiUrl = 'http://localhost:' + env.port;
 if (!env.mail.adminUrl) env.mail.adminUrl = env.frontendUrls[0] + '/admin';
 

@@ -1,11 +1,16 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "npm ci",
-  "buildCommand": "npm run build:static",
-  "outputDirectory": "dist/frontend/browser",
+  "installCommand": "npm ci --prefix frontend && npm ci --prefix backend --omit=dev",
+  "buildCommand": "npm run build:static --prefix frontend",
+  "outputDirectory": "frontend/dist/frontend/browser",
   "cleanUrls": false,
+  "regions": ["bom1"],
+  "functions": {
+    "api/index.js": { "maxDuration": 60 }
+  },
   "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api" },
     { "source": "/(.*)", "destination": "/index.html" }
   ],
   "headers": [
@@ -18,7 +23,7 @@
       "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
     },
     {
-      "source": "/(.*)",
+      "source": "/((?!api/).*)",
       "headers": [
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
